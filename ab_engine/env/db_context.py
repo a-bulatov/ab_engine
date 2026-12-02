@@ -34,22 +34,24 @@ class DB_ENV(UserDict):
         :param kwargs: значения переменных
         """
         params = {}
-        self._db_params = set()
+        self._db_params = set({"LIMIT"})
         self._notify = notify
         if isinstance(connection, DB_ENV):
             env = connection
-            self._db_params = env._db_params.copy()
+            db_params = env._db_params.copy() if db_params is None else db_params
+            self._notify = env._notify if notify is None else notify
             params = env.data.copy()
             connection = env.connection_string
         elif isinstance(connection, DB):
             connection = DB.connection.connection_string
+
         if db_params:
             self._db_params.update(db_params)
 
         params.update(kwargs)
+        super().__init__(params)
 
         if connection == "":
-            self.data = params
             self._connection_str =  ""
         else:
             self._parse_connection(connection, params)

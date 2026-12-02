@@ -153,8 +153,6 @@ class DB(Option):
                 m = SourceFileLoader(m, driver_path ).load_module()
                 driver = m.Driver
                 _DRIVERS_[driver_path] = driver
-        else:
-            driver_path = ""
 
         if "LIMIT" in self._params:
             m = self._params["LIMIT"]
