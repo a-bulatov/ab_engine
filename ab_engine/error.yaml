@@ -137,3 +137,5 @@
   msg: Ошибка в ссылке {reference}
 - code: NEED_LIB
   msg: "Требуется установка библиотеки: {lib}"
+- code: BAD_ENUM_ITEM
+  msg: "Нет варианта {item} в перечислении {enum_name}"

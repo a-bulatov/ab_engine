@@ -32,6 +32,44 @@ class LogLevel(Enum):
     NOTSET = LOG.NOTSET
     OFF = -1
 
+    def __cmp__(self, other):
+        if other is None:
+            return 0
+        elif isinstance(other, LogLevel):
+            other = other.value
+        elif not isinstance(other, int):
+            other = str(other).upper()
+            for x in LogLevel:
+                if x.name == other:
+                    other = x.value
+                    break
+            if isinstance(other, str):
+                raise error("BAD_ENUM_ITEM", item=other, enum_name="LogLevel")
+        if self.value < other:
+            return  -1
+        elif self.value > other:
+            return  1
+        else:
+            return  0
+
+    def __le__(self, other):
+        return self.__cmp__(other) <= 0
+
+    def __eq__(self, other) -> bool:
+        return self.__cmp__(other) == 0
+
+    def __ge__(self, other):
+        return self.__cmp__(other) >= 0
+
+    def __gt__(self, other):
+        return self.__cmp__(other) > 0
+
+    def __lt__(self, other):
+        return self.__cmp__(other) < 0
+
+    def __ne__(self, other) -> bool:
+        return not self.__eq__(other)
+
 
 class LogRecord(LOG.LogRecord):
     ext_data = {}
