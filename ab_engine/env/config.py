@@ -220,9 +220,6 @@ class Config:
             self._timers = None
         if "defaults" not in Config._settings:
             Config._settings["defaults"] = {}
-        x = Config._settings.get("database")
-        if isinstance(x, dict):
-            Config._settings["defaults"]["database"] = tuple(x.keys())[0]
 
     @staticmethod
     def _cast(value, to_type):
