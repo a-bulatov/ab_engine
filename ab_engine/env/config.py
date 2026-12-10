@@ -220,6 +220,11 @@ class Config:
             self._timers = None
         if "defaults" not in Config._settings:
             Config._settings["defaults"] = {}
+        if "database" in Config._settings:
+            self._db_conn = Config._settings["database"]
+            del Config._settings["database"]
+        else:
+            self._db_conn = None
 
     @staticmethod
     def _cast(value, to_type):
@@ -573,15 +578,24 @@ class Config:
             print(level, msg, flush=True)
             print("LOGGER ERROR: ", str(e), flush=True)
 
+    @property
+    def database(self):
+        if self._db_conn is None:
+            return None
+        elif isinstance(self._db_conn, str):
+            return self._db_conn
+        db = self.defaults.get("database", "main")
+        return self._db_conn.get(db)
+
+
     def db_connection(self, connection:str="")->str:
-        if not Config.hasattr("database"):
+        if self._db_conn is None:
             raise error("NA_DB_IN_CONFIG")
-        db = self.database
-        if isinstance(db, str) and connection=="":
-            return db
-        if isinstance(db, dict):
-            dflt = self.defaults if self.hasattr("defaults") else {}
-            db = db.get(connection, db.get(dflt.get("database", "main")))
-        if not db:
+        elif connection=="":
+            return self.database
+        if not isinstance(self._db_conn, dict):
+            raise error("NA_DB", connection=connection)
+        db = self._db_conn.get(connection)
+        if db is None:
             raise error("NA_DB", connection=connection)
         return db

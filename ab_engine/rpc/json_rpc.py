@@ -59,6 +59,8 @@ class JSON_RPC:
                 ...
             elif isinstance(res, tuple):
                 res = {"result": list(res)}
+            elif res is None:
+                res = {"result": None}
             elif not isinstance(res, (dict, list, str)):
                 res = {"result": str(res)}
             else:

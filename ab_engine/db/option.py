@@ -316,7 +316,9 @@ class JSON(ONE):
     @staticmethod
     async def process(ret_data, connection, row_factory):
         ret_data, _ = await ONE.process(ret_data, connection, row_factory)
-        if isinstance(ret_data, (dict, list)):
+        if ret_data is None:
+            return None, None
+        elif isinstance(ret_data, (dict, list)):
             return ret_data, None
         elif isinstance(ret_data, str):
             return loads(ret_data), None

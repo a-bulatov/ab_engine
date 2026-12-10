@@ -34,7 +34,6 @@ class DB_ENV(UserDict):
         :param kwargs: значения переменных
         """
         params = {}
-        self._db_params = set({"LIMIT"})
         self._notify = notify
         if isinstance(connection, DB_ENV):
             env = connection
@@ -45,8 +44,11 @@ class DB_ENV(UserDict):
         elif isinstance(connection, DB):
             connection = DB.connection.connection_string
 
+        self._db_params = set()
         if db_params:
             self._db_params.update(db_params)
+        if "LIMIT" in kwargs:
+            self._db_params.add("LIMIT")
 
         params.update(kwargs)
         super().__init__(params)
@@ -100,6 +102,8 @@ class DB_ENV(UserDict):
         return ret.value if isinstance(ret, Property) else ret
 
     def __setitem__(self, key, value):
+        if key == "LIMIT":
+            self._db_params.add("LIMIT")
         x = self.data.get(key)
         if isinstance(x, Property):
             x.value = value
@@ -113,7 +117,7 @@ class DB_ENV(UserDict):
     async def __aenter__(self):
         if self._context is not None:
             raise_error("ENV_CONTEXT_EXISTS")
-        if self._db_params:
+        if len(self._db_params) > 0:
             s = self._connection_str + dumps({x:self[x] for x in self._db_params if self.has_item(x)})
         else:
             s = self._connection_str

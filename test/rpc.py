@@ -1,5 +1,5 @@
 from _imports import *
-
+from json import dumps
 
 @register_rpc("version")
 def SQL():
@@ -20,7 +20,6 @@ async def ver2(env):
     # если у функции задан параметр с именем env, то в него будет передан текущий контекст (наследник DB_ENV)
     x = await env.sql("select version()", ONE)
     return x.split("(",1)[0]
-
 
 def hello(name="World"):
     return f"Hello {name}!"
@@ -132,7 +131,18 @@ async def main5():
     x = await call_json({'method':'mul_sql','params':{'a':3,'b':4},'id':1})
     print(x)
 
+async def main6():
+    x = await call_json({'method':'ver2'})
+    print(dumps(x, indent=4))
+    register_rpc_list({
+        "null":{
+            "type": "db",
+            "function": "test_null"
+        }})
+    x = await call_json({'method':'null'})
+    print(dumps(x, indent=4))
+
 if __name__ == '__main__':
     Config("test.toml")
-    run_async(main4())
+    run_async(main6())
 
