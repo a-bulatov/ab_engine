@@ -1,0 +1,4 @@
+API:
+  plugin:
+    type: py
+    function: ./_plugin.py:with_env
