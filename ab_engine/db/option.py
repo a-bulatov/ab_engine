@@ -187,8 +187,10 @@ class DB(Option):
                         break
                     lmt._value = len(lmt._waiters)
                     asyncio.sleep(0.0001)
-            if value == 0:
-                del _LIMITS_[self._hash]
+                if value == 0:
+                    del _LIMITS_[self._hash]
+            else:
+                lmt._value = value
         else:
             lmt = BoundedSemaphore(value)
             _LIMITS_[self._hash] = lmt

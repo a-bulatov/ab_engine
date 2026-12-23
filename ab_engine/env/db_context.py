@@ -40,6 +40,9 @@ class DB_ENV(UserDict):
             db_params = env._db_params.copy() if db_params is None else db_params
             self._notify = env._notify if notify is None else notify
             params = env.data.copy()
+            if "LIMIT" in params:
+                del params["LIMIT"]
+                db_params.discard("LIMIT")
             connection = env.connection_string
         elif isinstance(connection, DB):
             connection = DB.connection.connection_string
@@ -60,6 +63,9 @@ class DB_ENV(UserDict):
 
         self._context = None
         self._on_commit = set()
+
+        if "LIMIT" in kwargs:
+            self._get_db()
 
     def _parse_connection(self, connection, params):
         if "://" not in connection:
@@ -114,14 +120,17 @@ class DB_ENV(UserDict):
         # возвращает True если в данном DB_ENV хранится переменная с именем key
         return key in self
 
-    async def __aenter__(self):
-        if self._context is not None:
-            raise_error("ENV_CONTEXT_EXISTS")
+    def _get_db(self):
         if len(self._db_params) > 0:
             s = self._connection_str + dumps({x:self[x] for x in self._db_params if self.has_item(x)})
         else:
             s = self._connection_str
-        self._context = DB(s, notify=self._notify)
+        return DB(s, notify=self._notify)
+
+    async def __aenter__(self):
+        if self._context is not None:
+            raise_error("ENV_CONTEXT_EXISTS")
+        self._context = self._get_db()
         return self
 
     async def __aexit__(self, exc_type, exc_val, exc_tb):
