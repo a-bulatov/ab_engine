@@ -1,27 +1,25 @@
 from ab_engine.env import DB_ENV
 from ab_engine.db.option import _LIMITS_, DB
 from asyncio import run
-import gc
 
 async def scenario():
-    dsn = "postgresql://localhost/limit_connect_error"
-    env = DB_ENV(dsn, LIMIT=1)
+    env = DB_ENV("postgresql://localhost/limit_repeated", LIMIT=1)
 
-    try:
-        async with env:
-            await env.sql("select 1")
-    except Exception as e:
-        ...
+    async with env:
+        connection_hash = env._context._hash
 
-    del env
-    gc.collect()
-    await DB.garbage_collect()
+    semaphore = _LIMITS_[connection_hash]
 
-    semaphore = _LIMITS_[hash(dsn)]
+    await semaphore.acquire()
+    assert semaphore.locked()
+
+    async with env:
+        pass
+
     if semaphore.locked():
         print(
-            "LIMIT был захвачен в _before_open(), но не освобождён "
-            "после ошибки AsyncConnection.connect() и сборки мусора"
+        "Повторный вход DB_ENV с тем же LIMIT сбросил _value существующего "
+        "семафора, хотя одно разрешение всё ещё удерживается"
         )
     else:
         print("OK !!!")

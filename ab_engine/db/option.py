@@ -1,3 +1,4 @@
+import asyncio
 from abc import ABC
 from ..class_tools import classproperty
 from .driver import RowFactory, Driver, _set_is_option
@@ -176,15 +177,18 @@ class DB(Option):
         """
         Позволяет задать ограничение на количество таких соединений
         """
-        if value<=0:
-            if self._hash in _LIMITS_:
+        value = abs(value)
+        if lmt:=_LIMITS_.get(self._hash):
+            if lmt._value == value:
+                return
+            elif value < lmt._value:
+                while len(lmt._waiters) > value:
+                    if len(lmt._waiters) == 0:
+                        break
+                    lmt._value = len(lmt._waiters)
+                    asyncio.sleep(0.0001)
+            if value == 0:
                 del _LIMITS_[self._hash]
-            return
-        elif lmt:=_LIMITS_.get(self._hash):
-            if lmt._waiters:
-                lmt._value = value - len(lmt._waiters)
-            else:
-                lmt._value = value
         else:
             lmt = BoundedSemaphore(value)
             _LIMITS_[self._hash] = lmt
