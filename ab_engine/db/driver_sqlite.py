@@ -85,9 +85,11 @@ class Driver(BaseDriver):
         await self.rollback()
 
     async def rollback(self):
-        if not self._conn:
-            return
-        self._conn.close()
+        if self._conn:
+            try:
+                await self._conn.close()
+            except Exception as e:
+                ...
         await super().rollback()
 
     async def table_struct(self, table_name) -> dict:

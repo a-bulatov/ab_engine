@@ -215,19 +215,20 @@ class Driver(BaseDriver):
         await self.rollback()
 
     async def rollback(self):
-        if not self.in_transaction:
-            return
-
-        try:
-            self._conn = None
-            self._writer.close()
-            await self._writer.wait_closed()
-        finally:
-            self._writer = None
-            if self._read_task is not None:
-                self._read_task.cancel()
-            self._read_task = None
-            await super().rollback()
+        if self.in_transaction:
+            try:
+                try:
+                    self._conn = None
+                    self._writer.close()
+                    await self._writer.wait_closed()
+                finally:
+                    self._writer = None
+                    if self._read_task is not None:
+                        self._read_task.cancel()
+                    self._read_task = None
+            except Exception as e:
+                ...
+        await super().rollback()
 
     async def table_struct(self, table_name) -> dict:
         return {}

@@ -178,7 +178,8 @@ class DB_ENV(UserDict):
                 break
         if need_db:
             args += (self._context,)
-        args += (CALLBACK(callback_function=log_callback, attribute_collection=self),)
+        if Config.initialized:
+            args += (CALLBACK(callback_function=log_callback, attribute_collection=self),)
         ret = await sql(query,*args, **kwargs)
         return ret
 

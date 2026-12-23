@@ -109,9 +109,11 @@ class Driver(BaseDriver):
         await self.rollback()
 
     async def rollback(self):
-        if not self._conn:
-            return
-        await self._conn.close()
+        if self._conn:
+            try:
+                await self._conn.close()
+            except Exception as e:
+                ...
         await super().rollback()
 
     @staticmethod

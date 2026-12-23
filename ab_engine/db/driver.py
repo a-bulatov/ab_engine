@@ -15,6 +15,7 @@ def _set_is_option(f):
     _is_option = f
 
 
+
 class RowFactory(Enum):
     """
     Варианты фабрик для возврата набора данных

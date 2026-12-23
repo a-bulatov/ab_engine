@@ -100,6 +100,7 @@ class DB(Option):
     _TRASH_ = set()
 
     def __init__(self, connection_string: str="", notify=None):
+        self._connection = None
         connection_string = connection_string.strip()
         if connection_string.startswith("jdbc:"):
             connection_string = connection_string[5:]
@@ -206,7 +207,7 @@ class DB(Option):
         return self._connection
 
     def __del__(self):
-        if self.connection is not None and self.connection.in_transaction:
+        if self.connection is not None:
             DB._TRASH_.add(self.connection)
 
     @classmethod
